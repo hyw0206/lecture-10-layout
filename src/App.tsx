@@ -5,19 +5,24 @@ import GlobalStyle from "./styles/GlobalStyle.ts";
 import { AppRouter } from "./router/AppRouter.tsx";
 import { ThemeProvider } from "styled-components";
 import { DarkTheme, LightTheme } from "./styles/theme.ts";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function App () {
 
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+
+
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    const savedTheme = localStorage.getItem("theme");
+    return savedTheme === "dark" ? "dark" : "light";
+  });
 
   const onClick = () => {
-    if (theme === "light") {
-      setTheme("dark");
-    } else {
-      setTheme("light");
-    }
+    setTheme(prev => prev === "dark" ? "dark" : "light");
   }
+
+  useEffect(() => {
+    localStorage.setItem("theme", theme);
+  }, [theme])
   return (
     <ThemeProvider theme={theme === "light" ? LightTheme : DarkTheme}>
       <GlobalStyle />
